@@ -64,7 +64,7 @@ from linked_codebook import (
 | `parse_condition(text)` | Parses a condition of skip logic (REDCap branching logic or a SQL `WHERE` subset) into a tree. Raises `ValueError` for text that is not one, or that uses what the language does not have. |
 | `run(args, texts)` | The command line as a function: runs a command on the texts of the files it names. It returns `(stdout, code)` and does no input or output itself. See [Command line](cli.md). |
 | `TABLE_SPEC` | The sheets, headers and kinds of cells of the table format, as in `spec/table.yaml`. An application can use it to check the cells of a workbook before it hands them over. |
-| `table_warnings(tables)` | The sheets and headers of tables that `from_tables` does not use. These are the sheets and headers it does not know, and the headers of the earlier workbook. |
+| `table_warnings(tables)` | What a reader of tables does not use or may have received changed. These are the sheets and headers `from_tables` does not know (among them the headers of the earlier workbook), dates, and numbers or booleans where a header takes text. |
 | `to_frictionless(profile)` | Writes a profile as a Frictionless Table Schema. Slots of the dataset are kept in the extension property. |
 | `to_sssom(profile)` | Writes the mappings of a profile as SSSOM TSV text. |
 | `to_tables(profile)` | Writes a profile as tables. Observed counts are left out: they describe one copy of the data. |

@@ -34,7 +34,7 @@ to-tables:
   summary: Print the profile as tables, a JSON object of sheet names and rows.
 check-tables:
   files: [tables]
-  summary: List the sheets and headers of tables that a reader does not use. Prints ok if there are none.
+  summary: List the sheets and headers of tables that a reader does not use, and the cells that a spreadsheet may have changed. Prints ok if there are none.
 parse-condition:
   files: [condition]
   summary: Print a condition of skip logic, REDCap branching logic or a SQL WHERE subset, as a JSON tree.

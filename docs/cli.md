@@ -20,7 +20,7 @@ The TypeScript package (`npm install linked-codebook`) and the Python package (`
 | `to-frictionless` | profile | Print the profile as a Frictionless Table Schema, with the other slots in the property x-linked-codebook. |
 | `from-tables` | tables | Print a profile read from tables, a JSON object of sheet names and rows (the first row holds the headers). |
 | `to-tables` | profile | Print the profile as tables, a JSON object of sheet names and rows. |
-| `check-tables` | tables | List the sheets and headers of tables that a reader does not use. Prints ok if there are none. |
+| `check-tables` | tables | List the sheets and headers of tables that a reader does not use, and the cells that a spreadsheet may have changed. Prints ok if there are none. |
 | `parse-condition` | condition | Print a condition of skip logic, REDCap branching logic or a SQL WHERE subset, as a JSON tree. |
 | `conditions` | profile | Print the parsed applies_when of every column of a profile that has one, or why it could not be parsed. |
 | `missingness` | profile, data | Print how the values of each column divide into values, declared missing codes and blanks, and the blanks into skipped by design, missing and unknown, for a JSON object of value lists. |

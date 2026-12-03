@@ -62,7 +62,7 @@ import {
 | `parseCondition(text)` | Parses a condition of skip logic (REDCap branching logic or a SQL `WHERE` subset) into a tree. Throws an error for text that is not one, or that uses what the language does not have. |
 | `run(args, texts)` | The command line as a function: runs a command on the texts of the files it names. It returns `{ stdout, code }` and does no input or output itself. See [Command line](cli.md). |
 | `tableSpec` | The sheets, headers and kinds of cells of the table format, as in `spec/table.yaml`. An application can use it to check the cells of a workbook before it hands them over. |
-| `tableWarnings(tables)` | The sheets and headers of tables that `fromTables` does not use. These are the sheets and headers it does not know, and the headers of the earlier workbook. |
+| `tableWarnings(tables)` | What a reader of tables does not use or may have received changed. These are the sheets and headers `fromTables` does not know (among them the headers of the earlier workbook), dates, and numbers or booleans where a header takes text. |
 | `toFrictionless(profile)` | Writes a profile as a Frictionless Table Schema. Slots of the dataset are kept in the extension property. |
 | `toSssom(profile)` | Writes the mappings of a profile as SSSOM TSV text. |
 | `toTables(profile)` | Writes a profile as tables. Observed counts are left out: they describe one copy of the data. |

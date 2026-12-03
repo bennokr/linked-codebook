@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.0
+
+- `check-tables`, `tableWarnings` and `table_warnings` also report cells that a spreadsheet may have changed: a date anywhere, and a number or boolean where a header takes text (section 12). Applications that checked this themselves can drop their own code.
+- A date cell given to `from-tables` as a date object is read as `YYYY-MM-DD`.
+- The statement budgets rise by these checks (Python 1086 to 1110, TypeScript 972 to 988).
+
 ## 0.11.0
 
 - The packages are published on PyPI and npm (`pip install linked-codebook`, `npm install linked-codebook`) from a tag, by the Release workflow, with the same files that `releases/` keeps for pinning by checksum. npm packages carry provenance.

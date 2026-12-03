@@ -130,3 +130,14 @@ test('no module declares a name that CommonJS needs (a function called require b
     );
   }
 });
+
+test('a date cell is reported and read as a day', () => {
+  const tables = {
+    Columns: [
+      ['name', 'label'],
+      ['a', new Date('2024-01-02T00:00:00Z')],
+    ],
+  };
+  assert.deepEqual(tableWarnings(tables), ['Columns row 2, label: 2024-01-02 is a date; write it as text']);
+  assert.equal(fromTables(tables).columns[0]?.label, '2024-01-02');
+});

@@ -1,0 +1,7 @@
+Columns row 2, label: 7 is a number but this header takes text; write it as text so that leading zeros survive
+Columns row 3, label: true is a boolean but this header takes text; write it as text so that leading zeros survive
+Values header Extra is not used
+Values row 2, code: 1 is a number but this header takes text; write it as text so that leading zeros survive
+Values row 3, label: 2.5 is a number but this header takes text; write it as text so that leading zeros survive
+Values row 4, code: 3 is a number but this header takes text; write it as text so that leading zeros survive
+Mappings row 2, code: 1 is a number but this header takes text; write it as text so that leading zeros survive

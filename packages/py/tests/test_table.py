@@ -1,6 +1,7 @@
 """Tables: a profile survives being written and read back, and bad cells are named."""
 
 import json
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -21,3 +22,10 @@ def test_cell_that_does_not_fit_is_reported_with_its_sheet_row_and_header() -> N
         from_tables({"Columns": [["name", "minimum"], ["a", "low"]]})
     with pytest.raises(ValueError, match="Values row 2"):
         from_tables({"Columns": [["name"], ["a"]], "Values": [["column", "code"], ["b", "1"]]})
+
+
+def test_a_date_cell_is_reported_and_read_as_a_day() -> None:
+    rows: list[list[object]] = [["name", "label"], ["a", datetime(2024, 1, 2)]]  # noqa: DTZ001
+    tables = {"Columns": rows}
+    assert table_warnings(tables) == ["Columns row 2, label: 2024-01-02 is a date; write it as text"]
+    assert from_tables(tables)["columns"][0]["label"] == "2024-01-02"

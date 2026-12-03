@@ -1,0 +1,3 @@
+{"Columns": [["name", "label", "datatype", "minimum", "closed"], ["a", 7, "string", "0", 1], ["b", true, "integer", 5, false], ["c", "007", "", "", ""]],
+ "Values": [["column", "code", "label", "Extra"], ["a", 1, "One", 2], ["a", "02", 2.5, ""], ["a", 3.0, null, ""]],
+ "Mappings": [["column", "code", "match_type", "object_id", "confidence"], ["a", 1, "exact", "https://example.org/x", 0.5]]}

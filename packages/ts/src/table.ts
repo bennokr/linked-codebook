@@ -35,8 +35,9 @@ const key = (name: unknown): string =>
     .toLowerCase()
     .replace(/[^a-z0-9]/g, '');
 
-/** A cell as text: booleans as true and false, whole numbers without a decimal point. */
-const show = (value: unknown): string => String(value).trim();
+/** A cell as text: booleans as true and false, whole numbers without a decimal point, dates as YYYY-MM-DD. */
+const show = (value: unknown): string =>
+  value instanceof Date ? value.toISOString().slice(0, 10) : String(value).trim();
 
 function number(text: string, kind: string, where: string): number {
   if (!isNumeric(text) || (kind === 'integer' && !Number.isInteger(Number(text)))) {
@@ -169,22 +170,47 @@ export function fromTables(tables: Tables): Profile {
   return { ...readDataset(tables), columns: [...columns.values()] } as unknown as Profile;
 }
 
+/** Why a cell may not hold what was typed: spreadsheets turn text into numbers, booleans and dates. */
+function cellWarning(raw: unknown, kind: string): string | undefined {
+  if (raw instanceof Date) return `${show(raw)} is a date; write it as text`;
+  const textual = kind === 'text' || /^[A-Z]/.test(kind);
+  if (!textual || (typeof raw !== 'number' && typeof raw !== 'boolean')) return undefined;
+  return `${show(raw)} is a ${typeof raw} but this header takes text; write it as text so that leading zeros survive`;
+}
+
+function cellWarnings(rows: unknown[][], sheet: Sheet): string[] {
+  const [head = [], ...body] = rows;
+  const heads = head.map(key);
+  const { title, headers, kinds } = sheets[sheet];
+  return body.flatMap((row, index) =>
+    headers.flatMap((header) => {
+      const reason = cellWarning(row[heads.indexOf(key(header))], kinds?.[header] ?? '');
+      return reason ? [`${title} row ${index + 2}, ${header}: ${reason}`] : [];
+    }),
+  );
+}
+
+function headerWarnings(rows: unknown[][], sheet: Sheet): string[] {
+  const known = [...sheets[sheet].headers, ...(sheet === 'dataset' ? ['key', 'value'] : [])].map(key);
+  return (rows[0] ?? [])
+    .filter((head) => head !== null && head !== undefined)
+    .map(show)
+    .filter((head) => !known.includes(key(head)))
+    .map((head) => `${sheets[sheet].title} header ${head} is not used`);
+}
+
 /**
- * The sheets and headers of tables that `fromTables` does not use.
+ * What a reader of tables does not use or may have received changed.
  *
- * These are the sheets and headers it does not know, and the headers of the earlier workbook.
+ * These are the sheets and headers `fromTables` does not know (among them the headers of the earlier workbook), dates,
+ * and numbers or booleans where a header takes text.
  */
 export function tableWarnings(tables: Tables): string[] {
   const titles = new Map((Object.keys(sheets) as Sheet[]).map((sheet) => [key(sheets[sheet].title), sheet]));
   return Object.entries(tables).flatMap(([name, rows]) => {
     const sheet = titles.get(key(name));
     if (!sheet) return [`sheet ${name} is not used`];
-    const known = [...sheets[sheet].headers, ...(sheet === 'dataset' ? ['key', 'value'] : [])].map(key);
-    return (rows[0] ?? [])
-      .filter((head) => head !== null && head !== undefined)
-      .map(show)
-      .filter((head) => !known.includes(key(head)))
-      .map((head) => `${sheets[sheet].title} header ${head} is not used`);
+    return [...headerWarnings(rows, sheet), ...cellWarnings(rows, sheet)];
   });
 }
 

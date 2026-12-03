@@ -31,8 +31,8 @@ npm install linked-codebook   # Node 22.18 or later, or a browser
 Every release is also on the [test page](https://bennokr.github.io/linked-codebook/), named by version, for projects that pin a file and its checksum:
 
 ```bash
-npm install https://bennokr.github.io/linked-codebook/linked-codebook-0.11.0.tgz
-pip install https://bennokr.github.io/linked-codebook/linked_codebook-0.11.0-py3-none-any.whl
+npm install https://bennokr.github.io/linked-codebook/linked-codebook-0.12.0.tgz
+pip install https://bennokr.github.io/linked-codebook/linked_codebook-0.12.0-py3-none-any.whl
 ```
 
 ## Example

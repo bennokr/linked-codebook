@@ -1,6 +1,6 @@
 # Linked Codebook Specification
 
-Draft, version 0.11.0
+Draft, version 0.12.0
 
 ## Abstract
 
@@ -337,6 +337,8 @@ Sheet and header names are compared in lower case without punctuation. Sheets an
 Each fact is stored in one place. For example, whether a list of values is complete (`closed`) is a property of the column, so it is on the `Columns` sheet and is not repeated on every value. A code that means no value is a row of `Values` with `missing` set; a row with no label and no description is read as an unlabelled missing code (`missing_values`). A numeric range of missing values is `missing_low` and `missing_high`, both or neither. A code that is missing in every column has a row for each column. The order of the codes is the order of the rows. Observed counts are not written, because they describe one copy of the data.
 
 A reader MUST fail, naming the sheet and the row (counted as in a spreadsheet, the header being row 1), for a cell that does not fit its header, a row without a required header, a `Values` or `Mappings` row that names a column or code that does not exist, a column listed twice and a `Columns` sheet without columns. A header that is not listed is reported by `check-tables`, which also finds the headers of an earlier workbook (`closed`, `is_missing` or `order` on `Values`; `role`, `measurement`, `type` or `title` on `Columns`).
+
+Spreadsheets change what people type: leading zeros and trailing decimals are lost, and text that looks like a date or a boolean becomes one. `check-tables` therefore also reports, for the `Columns`, `Values` and `Mappings` sheets, a date in any cell, and a number or boolean under a header that takes text, naming the sheet, the row and the header. These are warnings: a reader still reads such a cell, a date as `YYYY-MM-DD`. Text under a header that takes a number or boolean is not reported, because reading it either gives the value or fails.
 
 ## 13. Conditions
 

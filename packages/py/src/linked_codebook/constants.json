@@ -10,7 +10,7 @@
       "files": [
         "tables"
       ],
-      "summary": "List the sheets and headers of tables that a reader does not use. Prints ok if there are none."
+      "summary": "List the sheets and headers of tables that a reader does not use, and the cells that a spreadsheet may have changed. Prints ok if there are none."
     },
     "conditions": {
       "files": [

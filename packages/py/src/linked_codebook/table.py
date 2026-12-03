@@ -1,6 +1,7 @@
 """Reading and writing a profile as tables, as defined by spec/table.yaml."""
 
 import re
+from datetime import date
 from typing import Any, cast
 
 from .constants import ENUMS, TABLE
@@ -21,7 +22,9 @@ def key(name: Any) -> str:  # noqa: ANN401
 
 
 def show(value: Any) -> str:  # noqa: ANN401
-    """A cell as text: booleans as true and false, whole numbers without a decimal point."""
+    """A cell as text: booleans as true and false, whole numbers without a decimal point, dates as YYYY-MM-DD."""
+    if isinstance(value, date):
+        return value.isoformat()[:10]
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, float) and value.is_integer():
@@ -155,10 +158,41 @@ def from_tables(tables: Tables) -> Profile:
     return cast("Profile", {**read_dataset(tables), "columns": list(columns.values())})
 
 
-def table_warnings(tables: Tables) -> list[str]:
-    """The sheets and headers of tables that `from_tables` does not use.
+def cell_warning(raw: Any, kind: str) -> str | None:  # noqa: ANN401
+    """Why a cell may not hold what was typed: spreadsheets turn text into numbers, booleans and dates."""
+    if isinstance(raw, date):
+        return f"{show(raw)} is a date; write it as text"
+    textual = kind == "text" or kind[:1].isupper()
+    if not textual or not isinstance(raw, (int, float)):
+        return None
+    name = "boolean" if isinstance(raw, bool) else "number"
+    return f"{show(raw)} is a {name} but this header takes text; write it as text so that leading zeros survive"
 
-    These are the sheets and headers it does not know, and the headers of the earlier workbook.
+
+def cell_warnings(rows: list[list[Any]], sheet: str) -> list[str]:
+    spec = SHEETS[sheet]
+    heads = [key(head) for head in rows[0]] if rows else []
+    warnings = []
+    for number, row in enumerate(rows[1:], start=2):
+        for header in spec["headers"]:
+            index = heads.index(key(header)) if key(header) in heads else len(row)
+            reason = cell_warning(row[index] if index < len(row) else None, spec.get("kinds", {}).get(header, ""))
+            if reason:
+                warnings.append(f"{spec['title']} row {number}, {header}: {reason}")
+    return warnings
+
+
+def header_warnings(rows: list[list[Any]], sheet: str) -> list[str]:
+    known = {key(h) for h in [*SHEETS[sheet]["headers"], *(["key", "value"] if sheet == "dataset" else [])]}
+    heads = (show(h) for h in (rows[0] if rows else []) if h is not None)
+    return [f"{SHEETS[sheet]['title']} header {head} is not used" for head in heads if key(head) not in known]
+
+
+def table_warnings(tables: Tables) -> list[str]:
+    """What a reader of tables does not use or may have received changed.
+
+    These are the sheets and headers `from_tables` does not know (among them the headers of the earlier workbook),
+    dates, and numbers or booleans where a header takes text.
     """
     titles = {key(spec["title"]): sheet for sheet, spec in SHEETS.items()}
     warnings = []
@@ -167,9 +201,7 @@ def table_warnings(tables: Tables) -> list[str]:
         if sheet is None:
             warnings.append(f"sheet {name} is not used")
             continue
-        known = {key(h) for h in [*SHEETS[sheet]["headers"], *(["key", "value"] if sheet == "dataset" else [])]}
-        heads = (show(h) for h in (rows[0] if rows else []) if h is not None)
-        warnings += [f"{SHEETS[sheet]['title']} header {head} is not used" for head in heads if key(head) not in known]
+        warnings += [*header_warnings(rows, sheet), *cell_warnings(rows, sheet)]
     return warnings
 
 
