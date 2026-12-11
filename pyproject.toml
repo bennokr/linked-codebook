@@ -12,7 +12,20 @@ members = ["packages/py"]
 linked-codebook = { workspace = true }
 
 [dependency-groups]
-dev = ["linkml", "datamodel-code-generator", "rdflib", "pyyaml", "types-pyyaml", "ruff", "mypy", "pytest", "frictionless"]
+dev = [
+    "linkml",
+    "datamodel-code-generator",
+    "rdflib",
+    "pyyaml",
+    "types-pyyaml",
+    "ruff",
+    "mypy",
+    "pytest",
+    "frictionless",
+    "pandas",
+    "polars",
+    "pyreadstat",
+]
 
 [tool.ruff]
 target-version = "py311"

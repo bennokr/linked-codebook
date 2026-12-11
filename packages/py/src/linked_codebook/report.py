@@ -4,6 +4,7 @@ from collections import Counter
 from typing import Any
 
 from .condition import blank
+from .frames import Frame, table_of
 from .infer import code_of
 from .missingness import Data, answers_of, column_report, declared_codes, is_declared, rows_of
 from .types import Column, Mapping, Profile
@@ -65,20 +66,22 @@ def summary_of(columns: dict[str, dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def report(profile: Profile, data: Data, *, blank: str = "value") -> dict[str, Any]:
+def report(profile: Profile, data: Data | Frame, *, blank: str = "value") -> dict[str, Any]:
     """One report on the table: why values are missing, which codes are not allowed and how many links are approved.
 
-    `data` is `{name: [cells]}`. For each column of the profile that the data has, `missingness` holds the counts that
-    the function `missingness` gives, `mapping` says whether the column and its values have an approved link, a link
-    that awaits a reviewer (`draft`) or none, and a closed column also has `invalid`, the values that are not among its
-    codes. `summary` adds the columns up. The argument `blank` is as in `missingness`.
+    `data` is `{name: [cells]}` or a data frame, see `Frame`. For each column of the profile that the data has,
+    `missingness` holds the counts that the function `missingness` gives, `mapping` says whether the column and its
+    values have an approved link, a link that awaits a reviewer (`draft`) or none, and a closed column also has
+    `invalid`, the values that are not among its codes. `summary` adds the columns up. The argument `blank` is as in
+    `missingness`.
     """
-    rows = rows_of(data)
+    table = table_of(data)[0]
+    rows = rows_of(table)
     answers = rows if blank == "value" else answers_of(profile, rows)
 
     def column_of(column: Column) -> dict[str, Any]:
         checked = {"invalid": invalid_codes(column, rows)} if column.get("closed") else {}
         return {"missingness": column_report(column, rows, answers, blank), "mapping": mapping_of(column), **checked}
 
-    columns = {column["name"]: column_of(column) for column in profile["columns"] if column["name"] in data}
+    columns = {column["name"]: column_of(column) for column in profile["columns"] if column["name"] in table}
     return {"rows": len(rows), "summary": summary_of(columns), "columns": columns}

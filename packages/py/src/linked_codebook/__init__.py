@@ -5,13 +5,14 @@ from .cli import Result, run
 from .condition import evaluate as evaluate_condition
 from .condition import parse_condition
 from .constants import TABLE as TABLE_SPEC
+from .frames import Frame
 from .frictionless import to_frictionless
 from .infer import Detector, infer, infer_column, infer_language, is_identifier_name, is_numeric, observe
 from .jsonld import build
 from .merge import merge
 from .missingness import conditions, missingness
 from .read import parse
-from .readstat import from_readstat
+from .readstat import from_pyreadstat, from_readstat
 from .redcap import from_redcap
 from .report import report
 from .sssom import from_sssom, to_sssom, unmatched_sssom
@@ -21,11 +22,13 @@ from .validate import validate
 __all__ = [
     "TABLE_SPEC",
     "Detector",
+    "Frame",
     "Result",
     "build",
     "canonical",
     "conditions",
     "evaluate_condition",
+    "from_pyreadstat",
     "from_readstat",
     "from_redcap",
     "from_sssom",

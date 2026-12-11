@@ -9,6 +9,7 @@ from typing import Any, Literal, TypedDict, cast
 
 from .constants import INFERENCE as RULES
 from .constants import LANGUAGE
+from .frames import Frame, table_of
 from .types import Count, Datatype, Level, Profile
 
 Cell = str | int | float | bool | None
@@ -197,17 +198,19 @@ def infer_language(cells: Sequence[Cell], detect: Detector) -> Found | None:
     return {"language": ranked[0][0], "share": ranked[0][1] / len(asked), "cells": len(asked)}
 
 
-def infer(data: Mapping[str, Sequence[Cell]], detect: Detector | None = None) -> Profile:
-    """Proposes a profile for a table `{name: [cells]}`: the datatype and measurement level of every column.
+def infer(data: Mapping[str, Sequence[Cell]] | Frame, detect: Detector | None = None) -> Profile:
+    """Proposes a profile for a table `{name: [cells]}` or a data frame: the datatype and level of every column.
 
     Categorical columns also get their `observed` codes. With a `detect` function, text columns also get the `language`
-    that `infer_language` finds.
+    that `infer_language` finds. A column of a data frame that has a category type is `categorical` (`ordinal` if it is
+    ordered), see `Frame`.
     """
+    table, hints = table_of(data)
 
     def column_of(name: str, cells: Sequence[Cell]) -> dict[str, Any]:
-        inferred = infer_column(cells, name)
-        observed = {"observed": observe(cells)} if inferred.get("level") == "categorical" else {}
+        inferred = {**infer_column(cells, name), **({"level": hints[name]} if name in hints else {})}
+        observed = {"observed": observe(cells)} if name in hints or inferred.get("level") == "categorical" else {}
         found = infer_language(cells, detect) if detect and inferred["datatype"] == "string" else None
         return {"name": name, **inferred, **observed, **({"language": found["language"]} if found else {})}
 
-    return cast("Profile", {"columns": [column_of(name, cells) for name, cells in data.items()]})
+    return cast("Profile", {"columns": [column_of(name, cells) for name, cells in table.items()]})

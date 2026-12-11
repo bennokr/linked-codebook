@@ -114,6 +114,8 @@ def fill_block(page: Path, name: str, body: str) -> None:
 
 
 DOCS_URL = "https://bennokr.github.io/linked-codebook/docs/"
+# Exports of the Python package without a counterpart: they work with pandas, Polars and pyreadstat.
+PYTHON_ONLY = {"Frame", "from_pyreadstat"}
 
 
 def section_anchors() -> dict[str, str]:
@@ -243,9 +245,13 @@ def check_api(python: list[dict[str, str]], typescript: list[dict[str, str]]) ->
         message = f"These exports have no docstring or TSDoc: {', '.join(missing)}"
         raise SystemExit(message)
     values = {entry["name"] for entry in typescript if entry["kind"] != "type"}
-    mapped = {camel(entry["name"]) for entry in python if entry["kind"] != "type"}
+    mapped = {camel(entry["name"]) for entry in python if entry["kind"] != "type" and entry["name"] not in PYTHON_ONLY}
     types = {entry["name"] for entry in typescript if entry["kind"] == "type"}
-    only_python = sorted(entry["name"] for entry in python if entry["kind"] == "type" and entry["name"] not in types)
+    only_python = sorted(
+        entry["name"]
+        for entry in python
+        if entry["kind"] == "type" and entry["name"] not in types and entry["name"] not in PYTHON_ONLY
+    )
     if values != mapped or only_python:
         message = (
             f"The libraries export different names. Only in Python: {sorted(mapped - values) + only_python}; "

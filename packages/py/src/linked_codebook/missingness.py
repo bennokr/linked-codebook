@@ -1,9 +1,11 @@
 """Why values are missing: declared codes, skipped questions, and answers that were left out."""
 
 from collections import Counter
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 from .condition import blank, evaluate, parse_condition
+from .frames import Frame, table_of
 from .infer import is_numeric
 from .jsonld import clean
 from .types import Column, Profile
@@ -23,7 +25,7 @@ def is_declared(cell: Any, codes: set[str], column: Column) -> bool:  # noqa: AN
     return str(cell) in codes or in_range
 
 
-def rows_of(data: Data) -> list[dict[str, Any]]:
+def rows_of(data: Mapping[str, Sequence[Any]]) -> list[dict[str, Any]]:
     count = max((len(cells) for cells in data.values()), default=0)
     return [{name: cells[i] if i < len(cells) else None for name, cells in data.items()} for i in range(count)]
 
@@ -85,21 +87,22 @@ def column_report(
     return clean({**counts, **totals, "declared": dict(declared), "rule_error": error})
 
 
-def missingness(profile: Profile, data: Data, *, blank: str = "value") -> dict[str, Any]:
+def missingness(profile: Profile, data: Data | Frame, *, blank: str = "value") -> dict[str, Any]:
     """Counts, for each column of the profile that the data has, how its values divide.
 
-    `data` is `{name: [cells]}`. `present` is a value; `declared` counts the codes that mean no value; `blank` is an
-    empty cell, divided by the rule `applies_when` into `blank_not_applicable` (skipped by design), `blank_applicable`
-    (missing although the question applied) and `blank_unknown` (the rule cannot be decided). `answered_not_applicable`
-    counts values in rows where the rule says the question does not apply.
+    `data` is `{name: [cells]}` or a data frame, see `Frame`. `present` is a value; `declared` counts the codes that
+    mean no value; `blank` is an empty cell, divided by the rule `applies_when` into `blank_not_applicable` (skipped by
+    design), `blank_applicable` (missing although the question applied) and `blank_unknown` (the rule cannot be
+    decided). `answered_not_applicable` counts values in rows where the rule says the question does not apply.
 
     The argument `blank` is how rules treat a blank, as in `evaluate_condition`. With "value" (the default, as in
     REDCap) a declared missing code is an ordinary value in a rule; with "unknown" it is a blank and makes the rule
     unknown.
     """
-    rows = rows_of(data)
+    table = table_of(data)[0]
+    rows = rows_of(table)
     answers = rows if blank == "value" else answers_of(profile, rows)
-    columns = {c["name"]: column_report(c, rows, answers, blank) for c in profile["columns"] if c["name"] in data}
+    columns = {c["name"]: column_report(c, rows, answers, blank) for c in profile["columns"] if c["name"] in table}
     return {"rows": len(rows), "columns": columns}
 
 
