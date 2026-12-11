@@ -381,6 +381,18 @@ A processor MAY report why values are missing (`missingness`), for a profile and
 
 The last four are left out for a column without a rule, and zero counts are left out except `present` and `blank`. A column that a rule names but the data does not have is blank. The setting `blank` of [section 13](#13-conditions) applies: with `unknown`, a declared missing code of another column is also a blank when the rule is evaluated (the answer `9 = Refused` does not say that the respondent smokes); with `value`, the default, it is an ordinary value, as REDCap stores missing data codes.
 
+### 14.1 Report
+
+A processor MAY print one report on a table (`report`), for a profile and the data as in `missingness`. It adds what a reader needs to judge the table to the counts above. For each column that the data has:
+
+| Key | Content |
+| --- | --- |
+| `missingness` | the counts of the table above |
+| `invalid` | only for a column with `closed` true: the cells that are not blank, not a declared missing code and not one of the codes of `values`, counted by code. It is present, and may be empty, for every closed column; for any other column nothing is checked. |
+| `mapping` | `column` is `approved` if a mapping of the column has a `reviewer_id`, `draft` if it has only mappings without one, and `none` otherwise. If the column has `values`, `values` counts them (`total`, `approved`, `draft`, `none`, by the same rule), except the values with `missing` true, which are codes that mean no value and not concepts. Only `mappings` count: `variable` and `source` do not. |
+
+`rows` is the number of rows. `summary` adds the columns up: `present`, `declared` (all codes), `blank`, `blank_not_applicable`, `blank_applicable`, `blank_unknown`, `invalid`, and `mapping` with `columns` (`approved`, `draft`, `none`) and `values` (`total`, `approved`, `draft`, `none`). Every count is given, also when it is zero. Here `blank_unknown` is the sum of the blanks that cannot be explained: those of a column without `applies_when`, which the rule cannot decide, and those of a column whose rule is unknown, as in `missingness`. A table from a statistical file (section 15) has no rules, so all its blanks are unknown.
+
 ## 15. Statistical files
 
 A processor MAY read the variables of a file of a statistical package (SPSS, Stata, SAS) into a profile (`from-readstat`). The library does not open the files. A ReadStat-based reader (`statfmt` in JavaScript, `pyreadstat` in Python) delivers the metadata, and the application hands over a list of variables as plain data; the rules are in [`spec/readstat.yaml`](https://github.com/bennokr/linked-codebook/blob/main/spec/readstat.yaml).

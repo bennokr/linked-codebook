@@ -27,6 +27,7 @@ from linked_codebook import (
     observe,
     parse,
     parse_condition,
+    report,
     run,
     table_warnings,
     to_frictionless,
@@ -62,6 +63,7 @@ from linked_codebook import (
 | `observe(cells)` | The codes of a column with how often each occurs, in order of first occurrence. Missing values are left out. |
 | `parse(document, *, explicit=False)` | Reads DSV JSON-LD, nested or as a flat graph, into a profile. A variable IRI that is the one this library would write is left out, unless `explicit` is set. |
 | `parse_condition(text)` | Parses a condition of skip logic (REDCap branching logic or a SQL `WHERE` subset) into a tree. Raises `ValueError` for text that is not one, or that uses what the language does not have. |
+| `report(profile, data, *, blank="value")` | One report on the table: why values are missing, which codes are not allowed and how many links are approved. `data` is `{name: [cells]}`. For each column of the profile that the data has, `missingness` holds the counts that the function `missingness` gives, `mapping` says whether the column and its values have an approved link, a link that awaits a reviewer (`draft`) or none, and a closed column also has `invalid`, the values that are not among its codes. `summary` adds the columns up. The argument `blank` is as in `missingness`. |
 | `run(args, texts)` | The command line as a function: runs a command on the texts of the files it names. It returns `(stdout, code)` and does no input or output itself. See [Command line](cli.md). |
 | `TABLE_SPEC` | The sheets, headers and kinds of cells of the table format, as in `spec/table.yaml`. An application can use it to check the cells of a workbook before it hands them over. |
 | `table_warnings(tables)` | What a reader of tables does not use or may have received changed. These are the sheets and headers `from_tables` does not know (among them the headers of the earlier workbook), dates, and numbers or booleans where a header takes text. |

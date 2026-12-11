@@ -22,6 +22,7 @@ export { conditions, missingness, type Data } from './missingness.ts';
 export { parse } from './read.ts';
 export { fromReadstat, type StatVariable } from './readstat.ts';
 export { fromRedcap } from './redcap.ts';
+export { report } from './report.ts';
 export { fromSssom, toSssom, unmatchedSssom } from './sssom.ts';
 export { fromTables, tableSpec, tableWarnings, toTables, type Tables } from './table.ts';
 export { validate } from './validate.ts';

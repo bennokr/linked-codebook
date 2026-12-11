@@ -12,7 +12,7 @@ import { clean } from './jsonld.ts';
 
 /** Column name to cells: the data that `missingness` reads. */
 export type Data = Record<string, unknown[]>;
-type Declared = [codes: Set<string>, column: Column];
+export type Declared = [codes: Set<string>, column: Column];
 
 const BLANK_KINDS: Record<string, string> = {
   true: 'blank_applicable',
@@ -20,20 +20,20 @@ const BLANK_KINDS: Record<string, string> = {
   null: 'blank_unknown',
 };
 
-function declaredCodes(column: Column): Set<string> {
+export function declaredCodes(column: Column): Set<string> {
   const labelled = (column.values ?? []).filter((value) => value.missing).map((value) => value.code);
   return new Set([...(column.missing_values ?? []), ...labelled]);
 }
 
 /** True for a code that is declared to mean no value, or a number in the declared range. */
-function isDeclared(cell: unknown, [codes, column]: Declared): boolean {
+export function isDeclared(cell: unknown, [codes, column]: Declared): boolean {
   const limits = column.missing_range;
   const inRange =
     limits !== undefined && isNumeric(cell as string) && limits.low <= Number(cell) && Number(cell) <= limits.high;
   return codes.has(String(cell)) || inRange;
 }
 
-function rowsOf(data: Data): Row[] {
+export function rowsOf(data: Data): Row[] {
   const count = Math.max(0, ...Object.values(data).map((cells) => cells.length));
   return Array.from({ length: count }, (_unused, index) =>
     Object.fromEntries(Object.entries(data).map(([name, cells]) => [name, cells[index] ?? null])),
@@ -41,7 +41,7 @@ function rowsOf(data: Data): Row[] {
 }
 
 /** The rows as a rule sees them: a declared missing code is no answer, so it becomes null. */
-function answersOf(profile: Profile, rows: Row[]): Row[] {
+export function answersOf(profile: Profile, rows: Row[]): Row[] {
   const columns = new Map<string, Declared>(
     profile.columns.map((column) => [column.name, [declaredCodes(column), column]]),
   );
@@ -91,7 +91,12 @@ function tally(counts: Record<string, number>, codes: Record<string, number>, ce
   if (kind === 'answered_not_applicable') add('present');
 }
 
-function columnReport(column: Column, rows: Row[], answers: Row[], options: EvaluateOptions): Record<string, unknown> {
+export function columnReport(
+  column: Column,
+  rows: Row[],
+  answers: Row[],
+  options: EvaluateOptions,
+): Record<string, unknown> {
   const declared: Declared = [declaredCodes(column), column];
   const { applies, error } = applicability(column, answers, options);
   const counts: Record<string, number> = { present: 0, blank: 0 };

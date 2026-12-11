@@ -13,6 +13,7 @@ from .missingness import conditions, missingness
 from .read import parse
 from .readstat import from_readstat
 from .redcap import from_redcap
+from .report import report
 from .sssom import from_sssom, to_sssom, unmatched_sssom
 from .table import from_tables, table_warnings, to_tables
 from .validate import validate
@@ -39,6 +40,7 @@ __all__ = [
     "observe",
     "parse",
     "parse_condition",
+    "report",
     "run",
     "table_warnings",
     "to_frictionless",
