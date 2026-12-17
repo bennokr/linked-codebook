@@ -91,33 +91,27 @@ MEASURES = {"nominal": 1, "ordinal": 2, "scale": 3}
 STORAGE = {"string": 0, "int8": 1, "int16": 2, "int32": 3, "float": 4, "double": 5}
 
 
-def pyreadstat_missing(meta: Any, name: str) -> list[dict[str, Any]]:  # noqa: ANN401
-    """The missing ranges of a variable, with each single value pyreadstat gives for Stata and SAS (`a`) as `.a`."""
-    singles = [
-        f".{code}" if isinstance(code, str) and len(code) == 1 else code
-        for code in meta.missing_user_values.get(name, [])
-    ]
-    return [*meta.missing_ranges.get(name, []), *({"lo": code, "hi": code} for code in singles)]
-
-
 def pyreadstat_variable(meta: Any, name: str) -> Variable:  # noqa: ANN401
     """One variable of a pyreadstat `meta` as the dict that `from_readstat` reads."""
+    tags = {tag: f".{tag.lower()}" for tag in meta.missing_user_values.get(name, [])}
+    labels = meta.variable_value_labels.get(name, {})
     return {
         "name": name,
         "label": meta.column_names_to_labels.get(name),
         "type": STORAGE.get(meta.readstat_variable_types.get(name)),
         "format": meta.original_variable_types.get(name),
         "measure": MEASURES.get(meta.variable_measure.get(name), 0),
-        "valueLabels": [{"value": v, "label": t} for v, t in meta.variable_value_labels.get(name, {}).items()],
-        "missingRanges": pyreadstat_missing(meta, name),
+        "valueLabels": [{"value": tags.get(v, v), "label": t} for v, t in labels.items()],
+        "missingRanges": [*meta.missing_ranges.get(name, []), *({"lo": code, "hi": code} for code in tags.values())],
     }
 
 
 def from_pyreadstat(meta: Any) -> Profile:  # noqa: ANN401
     """Reads the metadata that `pyreadstat` returns for an SPSS, Stata or SAS file into a profile.
 
-    `meta` is the second value of `read_sav`, `read_dta`, `read_sas7bdat` or `read_xport`. Read with `metadataonly=True`
-    and `user_missing=True`: without it the declared missing values are not reported. `pyreadstat` is not imported. See
-    `from_readstat` for the rules.
+    `meta` is the second value of `read_sav`, `read_dta`, `read_sas7bdat` or `read_xport`.
+    Read with `user_missing=True` to retain declared missing values. Use a full read to discover Stata or SAS tags.
+    SPSS missing ranges are also available with `metadataonly=True`.
+    `pyreadstat` is not imported. See `from_readstat` for the rules.
     """
     return from_readstat([pyreadstat_variable(meta, name) for name in meta.column_names])

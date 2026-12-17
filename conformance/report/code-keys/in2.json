@@ -1,0 +1,6 @@
+{
+  "q": ["constructor", "__proto__", "toString", "constructor", "ok", null],
+  "numeric": [1, null, "A", ".a", "_", 2],
+  "discrete": [99.0, 1, null, null, null, null],
+  "text": ["a", ".a", null, null, null, null]
+}

@@ -2,11 +2,12 @@
 
 from collections import Counter
 from collections.abc import Mapping, Sequence
+from string import ascii_letters
 from typing import Any
 
 from .condition import blank, evaluate, parse_condition
 from .frames import Frame, table_of
-from .infer import is_numeric
+from .infer import code_of, is_numeric
 from .jsonld import clean
 from .types import Column, Profile
 
@@ -18,11 +19,26 @@ def declared_codes(column: Column) -> set[str]:
     return {*column.get("missing_values", []), *(value["code"] for value in values if value.get("missing"))}
 
 
+def declared_code(cell: Any, codes: set[str], column: Column) -> str:  # noqa: ANN401
+    """Use the codebook spelling for numeric codes and bare pyreadstat tags."""
+    code = code_of(cell) if isinstance(cell, (float, bool)) else str(cell)
+    tagged = f".{code.lower()}"
+    if (
+        column.get("datatype") not in (None, "string")
+        and len(code) == 1
+        and code in ascii_letters + "_"
+        and tagged in codes
+        and code not in codes
+    ):
+        return tagged
+    return code
+
+
 def is_declared(cell: Any, codes: set[str], column: Column) -> bool:  # noqa: ANN401
     """True for a code that is declared to mean no value, or a number in the declared range."""
     limits = column.get("missing_range")
     in_range = bool(limits) and is_numeric(cell) and limits["low"] <= float(cell) <= limits["high"]  # type: ignore[index]
-    return str(cell) in codes or in_range
+    return declared_code(cell, codes, column) in codes or in_range
 
 
 def rows_of(data: Mapping[str, Sequence[Any]]) -> list[dict[str, Any]]:
@@ -76,7 +92,7 @@ def column_report(
         state = None if applies is None else applies[index]
         kind = kind_of(row[name], state, applies is not None, (codes, column))
         if kind == "declared":
-            declared[str(row[name])] += 1
+            declared[declared_code(row[name], codes, column)] += 1
             continue
         counts[kind] += 1
         if kind.startswith("blank_"):

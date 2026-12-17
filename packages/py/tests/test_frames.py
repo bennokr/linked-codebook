@@ -88,3 +88,35 @@ def test_pyreadstat_metadata_gives_the_profile_of_the_manual_conversion(tmp_path
     assert from_readstat([{"name": "a", "type": 5, "missingRanges": [{"lo": -99, "hi": -99}]}])["columns"][0][
         "missing_values"
     ] == ["-99"]
+
+
+def test_spss_report_counts_discrete_float_codes_and_ranges(tmp_path: Path) -> None:
+    path = tmp_path / "declared.sav"
+    pyreadstat.write_sav(
+        pandas.DataFrame({"q": [1.0, 97.0, 99.0]}),
+        path,
+        variable_value_labels={"q": {99: "Refused"}},
+        missing_ranges={"q": [{"lo": 96, "hi": 98}, 99]},
+    )
+    data, meta = pyreadstat.read_sav(path, user_missing=True)
+    found = report(from_pyreadstat(meta), data)
+    assert found["columns"]["q"]["missingness"] == {"present": 1, "blank": 0, "declared": {"97": 1, "99": 1}}
+
+
+def test_stata_report_preserves_labelled_and_unlabelled_tags(tmp_path: Path) -> None:
+    path = tmp_path / "tagged.dta"
+    pyreadstat.write_dta(
+        pandas.DataFrame({"q": [1, "a", "z"]}),
+        path,
+        missing_user_values={"q": ["a", "z"]},
+        variable_value_labels={"q": {1: "Yes", "a": "Refused"}},
+    )
+    data, meta = pyreadstat.read_dta(path, user_missing=True)
+    profile = from_pyreadstat(meta)
+    assert profile["columns"][0]["values"] == [
+        {"code": "1", "label": "Yes"},
+        {"code": ".a", "label": "Refused", "missing": True},
+    ]
+    assert profile["columns"][0]["missing_values"] == [".z"]
+    found = report(profile, data)
+    assert found["columns"]["q"]["missingness"] == {"present": 1, "blank": 0, "declared": {".a": 1, ".z": 1}}

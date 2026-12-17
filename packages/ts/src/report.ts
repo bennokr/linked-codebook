@@ -39,13 +39,13 @@ function mappingOf(column: Column): ColumnLinks {
 function invalidCodes(column: Column, rows: Record<string, unknown>[]): Counts {
   const allowed = new Set((column.values ?? []).map((value) => value.code));
   const declared: Declared = [declaredCodes(column), column];
-  const found: Counts = {};
+  const found = new Map<string, number>();
   for (const cell of rows.map((row) => row[column.name])) {
     const code = codeOf(cell as string);
     if (isBlank(cell) || isDeclared(cell, declared) || allowed.has(code)) continue;
-    found[code] = (found[code] ?? 0) + 1;
+    found.set(code, (found.get(code) ?? 0) + 1);
   }
-  return found;
+  return Object.fromEntries(found);
 }
 
 const total = (items: Counts[], key: string): number => items.reduce((sum, item) => sum + (item[key] ?? 0), 0);
@@ -88,7 +88,7 @@ export function report(profile: Profile, data: Data, options: EvaluateOptions = 
     mapping: mappingOf(column),
     ...(column.closed ? { invalid: invalidCodes(column, rows) } : {}),
   });
-  const columns = profile.columns.filter((column) => column.name in data);
+  const columns = profile.columns.filter((column) => Object.hasOwn(data, column.name));
   const reports = columns.map(columnOf);
   return {
     rows: rows.length,

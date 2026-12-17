@@ -51,7 +51,7 @@ from linked_codebook import (
 | `canonical(value)` | JSON with sorted keys and two-space indentation, so that every implementation prints the same text. |
 | `conditions(profile)` | The parsed `applies_when` of every column that has one, or the reason it could not be parsed. |
 | `evaluate_condition(node, row, *, blank="value")` | Evaluates a condition tree for a row `{name: cell}`: True, False or None (unknown). `node` is a tree from `parse_condition`. `blank` says what a blank value is. With "value" (the default, as in REDCap) a blank is the empty value: it equals another blank and differs from anything else, so `[a] <> 1` is true when `a` is blank; only ordering a blank is unknown. With "unknown" (as in SQL) every comparison with a blank is unknown. |
-| `from_pyreadstat(meta)` | Reads the metadata that `pyreadstat` returns for an SPSS, Stata or SAS file into a profile. `meta` is the second value of `read_sav`, `read_dta`, `read_sas7bdat` or `read_xport`. Read with `metadataonly=True` and `user_missing=True`: without it the declared missing values are not reported. `pyreadstat` is not imported. See `from_readstat` for the rules. |
+| `from_pyreadstat(meta)` | Reads the metadata that `pyreadstat` returns for an SPSS, Stata or SAS file into a profile. `meta` is the second value of `read_sav`, `read_dta`, `read_sas7bdat` or `read_xport`. Read with `user_missing=True` to retain declared missing values. Use a full read to discover Stata or SAS tags. SPSS missing ranges are also available with `metadataonly=True`. `pyreadstat` is not imported. See `from_readstat` for the rules. |
 | `from_readstat(variables)` | Reads the variables of a statistical file (SPSS, Stata or SAS) into a profile. `variables` is a list of dicts with the keys of ReadStat; see [section 15 of the specification](specification.md#15-statistical-files). Value labels do not make a list closed: SPSS and Stata allow codes without a label. |
 | `from_redcap(text)` | Reads a REDCap data dictionary (CSV text) into a profile. |
 | `from_sssom(text, profile)` | Reads SSSOM TSV text into a profile that holds only the mappings found in it. The profile has the columns and values of `profile` that the text maps. A subject is found by its IRI or else by the label of the column; rows with other subjects are dropped. |
@@ -114,14 +114,14 @@ profile = infer(data, detect)  # detect: Detector
 
 ## Statistical files
 
-`from_pyreadstat` reads the metadata that `pyreadstat` returns for an SPSS, Stata or SAS file. Read with `metadataonly=True` and `user_missing=True`; the second is needed to get the declared missing values.
+`from_pyreadstat` reads the metadata that `pyreadstat` returns for an SPSS, Stata or SAS file. Use `user_missing=True` to retain declared missing values. For Stata or SAS, read the full file to discover tags in the data. SPSS missing ranges are also available from a metadata-only read.
 
 ```python
 import pyreadstat
 from linked_codebook import from_pyreadstat
 
-_, meta = pyreadstat.read_sav("survey.sav", metadataonly=True, user_missing=True)  # or read_dta, read_sas7bdat
+_, meta = pyreadstat.read_sav("survey.sav", metadataonly=True, user_missing=True)
 profile = from_pyreadstat(meta)
 ```
 
-Tested with `read_sav`. The Stata and SAS missing values that `pyreadstat` reports in `meta.missing_user_values` (`a` to `z`) are passed as `.a` to `.z`; this is not tested with a file. `from_readstat` takes the same variables as plain data, which is how the TypeScript package reads them (section 15 of the specification).
+For example, Stata’s bare tag `a` becomes code `.a` in the profile. Pass the DataFrame from the same full read to `missingness` or `report` to count the tag under its codebook spelling. `from_readstat` takes the same variables as plain data, which is how the TypeScript package reads them (section 15 of the specification).
