@@ -94,18 +94,11 @@ function kindOf(cell: unknown, state: boolean | null | undefined, ruled: boolean
 }
 
 /** Adds a cell of the given kind to the counts. A blank_* cell is also blank; an unwanted answer is still present. */
-function tally(
-  counts: Record<string, number>,
-  codes: Map<string, number>,
-  cell: unknown,
-  kind: string,
-  declared: Declared,
-): void {
+function tally(counts: Record<string, number>, codes: Map<string, number>, code: string, kind: string): void {
   const add = (key: string): void => {
     counts[key] = (counts[key] ?? 0) + 1;
   };
   if (kind === 'declared') {
-    const code = declaredCode(cell, declared);
     codes.set(code, (codes.get(code) ?? 0) + 1);
     return;
   }
@@ -126,7 +119,8 @@ export function columnReport(
   const codes = new Map<string, number>();
   rows.forEach((row, index) => {
     const cell = row[column.name];
-    tally(counts, codes, cell, kindOf(cell, applies?.[index], applies !== undefined, declared), declared);
+    const kind = kindOf(cell, applies?.[index], applies !== undefined, declared);
+    tally(counts, codes, kind === 'declared' ? declaredCode(cell, declared) : '', kind);
   });
   return clean({ ...counts, declared: Object.fromEntries(codes), rule_error: error });
 }
