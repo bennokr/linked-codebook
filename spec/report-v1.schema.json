@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/bennokr/linked-codebook/main/spec/report-v1.schema.json",
+  "title": "Linked-codebook report v1",
+  "type": "object",
+  "required": ["rows", "summary", "columns"],
+  "properties": {
+    "rows": { "$ref": "#/$defs/count" },
+    "summary": {
+      "type": "object",
+      "required": ["present", "declared", "blank", "blank_applicable", "blank_not_applicable", "blank_unknown", "invalid", "mapping"],
+      "properties": {
+        "mapping": {
+          "type": "object",
+          "required": ["columns", "values"],
+          "properties": {
+            "columns": { "$ref": "#/$defs/linkCounts" },
+            "values": { "$ref": "#/$defs/valueLinkCounts" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": { "$ref": "#/$defs/count" }
+    },
+    "columns": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["missingness", "mapping"],
+        "properties": {
+          "missingness": {
+            "type": "object",
+            "required": ["present", "blank"],
+            "properties": {
+              "declared": { "$ref": "#/$defs/counts" },
+              "rule_error": { "type": "string" }
+            },
+            "additionalProperties": { "$ref": "#/$defs/count" }
+          },
+          "mapping": {
+            "type": "object",
+            "required": ["column"],
+            "properties": {
+              "column": { "enum": ["approved", "draft", "none"] },
+              "values": { "$ref": "#/$defs/valueLinkCounts" }
+            },
+            "additionalProperties": false
+          },
+          "invalid": { "$ref": "#/$defs/counts" }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "count": { "type": "integer", "minimum": 0 },
+    "counts": { "type": "object", "additionalProperties": { "$ref": "#/$defs/count" } },
+    "linkCounts": {
+      "$ref": "#/$defs/counts",
+      "required": ["approved", "draft", "none"],
+      "maxProperties": 3
+    },
+    "valueLinkCounts": {
+      "$ref": "#/$defs/counts",
+      "required": ["total", "approved", "draft", "none"],
+      "maxProperties": 4
+    }
+  }
+}

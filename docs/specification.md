@@ -383,6 +383,8 @@ The last four are left out for a column without a rule, and zero counts are left
 
 ### 14.1 Report
 
+The [report v1 JSON Schema](https://github.com/bennokr/linked-codebook/blob/main/spec/report-v1.schema.json) validates the output structure and count types. The version is in the schema identifier.
+
 A processor MAY print one report on a table (`report`), for a profile and the data as in `missingness`. It adds what a reader needs to judge the table to the counts above. For each column that the data has:
 
 | Key | Content |
