@@ -1,0 +1,83 @@
+{
+ "columns": [
+  {
+   "name": "smoker",
+   "datatype": "integer",
+   "values": [
+    {
+     "code": "1",
+     "label": "Yes",
+     "mappings": [
+      {
+       "match_type": "exact",
+       "object_id": "http://snomed.info/id/373066001",
+       "reviewer_id": "r1"
+      }
+     ]
+    },
+    {
+     "code": "0",
+     "label": "No",
+     "mappings": [
+      {
+       "match_type": "exact",
+       "object_id": "http://snomed.info/id/373067005"
+      }
+     ]
+    },
+    {
+     "code": "9",
+     "label": "Refused",
+     "missing": true
+    }
+   ],
+   "closed": true,
+   "mappings": [
+    {
+     "match_type": "exact",
+     "object_id": "http://snomed.info/id/77176002",
+     "reviewer_id": "r1"
+    }
+   ]
+  },
+  {
+   "name": "type",
+   "datatype": "integer",
+   "values": [
+    {
+     "code": "1",
+     "label": "Cigarette"
+    },
+    {
+     "code": "2",
+     "label": "Cigar"
+    }
+   ],
+   "closed": true
+  },
+  {
+   "name": "cigs",
+   "datatype": "integer",
+   "applies_when": "[smoker] = '1'",
+   "missing_range": {
+    "low": -99,
+    "high": -90
+   },
+   "mappings": [
+    {
+     "match_type": "exact",
+     "object_id": "http://snomed.info/id/230056004"
+    }
+   ]
+  },
+  {
+   "name": "notes",
+   "datatype": "string"
+  },
+  {
+   "name": "odd",
+   "datatype": "string",
+   "applies_when": "datediff([a],[b]) > 1"
+  }
+ ]
+}

@@ -24,6 +24,7 @@ The TypeScript package (`npm install linked-codebook`) and the Python package (`
 | `parse-condition` | condition | Print a condition of skip logic, REDCap branching logic or a SQL WHERE subset, as a JSON tree. |
 | `conditions` | profile | Print the parsed applies_when of every column of a profile that has one, or why it could not be parsed. |
 | `missingness` | profile, data | Print how the values of each column divide into values, declared missing codes and blanks, and the blanks into skipped by design, missing and unknown, for a JSON object of value lists. |
+| `report` | profile, data | Print one report for a JSON object of value lists, with the missingness of each column, the values of a closed column that are not among its codes, and how many columns and values have an approved link. |
 | `from-readstat` | variables | Print a profile read from the variables of a statistical file (SPSS, Stata, SAS), as JSON from a ReadStat-based reader. |
 <!-- /commands -->
 

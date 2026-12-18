@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- New command `report` (`report` in both libraries, section 14.1): one report on a table with the `missingness` of each column, the values of a closed column that are not among its codes (`invalid`), and how many columns and values have an approved mapping, with totals. A blank in a column without `applies_when` is reported as unknown and not as missing.
+- Python only: `infer`, `missingness` and `report` take a pandas or Polars data frame in place of `{name: [cells]}` (type `Frame`). `NaN`, `pd.NA`, `NaT` and `None` are blank, NumPy numbers become Python numbers, dates become `YYYY-MM-DD` (or a date with time if a column has a time other than midnight), and a category column is `categorical` (`ordinal` if ordered) with its `observed` codes. The package imports neither pandas nor Polars, so there is no new dependency.
+- Python only: `from_pyreadstat(meta)` reads the metadata that `pyreadstat` returns, in place of the 15 lines that the Python page showed. Full reads preserve Stata tagged missing values and their labels. The report counts bare tags and whole-number SPSS missing values under their codebook spelling.
+- The statement budgets rise by the report and the adapters (Python 1110 to 1209, TypeScript 988 to 1040).
+
 ## 0.12.0
 
 - `check-tables`, `tableWarnings` and `table_warnings` also report cells that a spreadsheet may have changed: a date anywhere, and a number or boolean where a header takes text (section 12). Applications that checked this themselves can drop their own code.

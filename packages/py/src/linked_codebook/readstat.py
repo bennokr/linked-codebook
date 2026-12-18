@@ -85,3 +85,33 @@ def from_readstat(variables: Any) -> Profile:  # noqa: ANN401
         message = "no variables found"
         raise ValueError(message)
     return {"columns": [column_of(variable) for variable in listed]}
+
+
+MEASURES = {"nominal": 1, "ordinal": 2, "scale": 3}
+STORAGE = {"string": 0, "int8": 1, "int16": 2, "int32": 3, "float": 4, "double": 5}
+
+
+def pyreadstat_variable(meta: Any, name: str) -> Variable:  # noqa: ANN401
+    """One variable of a pyreadstat `meta` as the dict that `from_readstat` reads."""
+    tags = {tag: f".{tag.lower()}" for tag in meta.missing_user_values.get(name, [])}
+    labels = meta.variable_value_labels.get(name, {})
+    return {
+        "name": name,
+        "label": meta.column_names_to_labels.get(name),
+        "type": STORAGE.get(meta.readstat_variable_types.get(name)),
+        "format": meta.original_variable_types.get(name),
+        "measure": MEASURES.get(meta.variable_measure.get(name), 0),
+        "valueLabels": [{"value": tags.get(v, v), "label": t} for v, t in labels.items()],
+        "missingRanges": [*meta.missing_ranges.get(name, []), *({"lo": code, "hi": code} for code in tags.values())],
+    }
+
+
+def from_pyreadstat(meta: Any) -> Profile:  # noqa: ANN401
+    """Reads the metadata that `pyreadstat` returns for an SPSS, Stata or SAS file into a profile.
+
+    `meta` is the second value of `read_sav`, `read_dta`, `read_sas7bdat` or `read_xport`.
+    Read with `user_missing=True` to retain declared missing values. Use a full read to discover Stata or SAS tags.
+    SPSS missing ranges are also available with `metadataonly=True`.
+    `pyreadstat` is not imported. See `from_readstat` for the rules.
+    """
+    return from_readstat([pyreadstat_variable(meta, name) for name in meta.column_names])

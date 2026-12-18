@@ -1,0 +1,100 @@
+{
+  "columns": {
+    "cigs": {
+      "mapping": {
+        "column": "draft"
+      },
+      "missingness": {
+        "answered_not_applicable": 2,
+        "blank": 2,
+        "blank_applicable": 1,
+        "blank_not_applicable": 1,
+        "declared": {
+          "-99": 1
+        },
+        "present": 3
+      }
+    },
+    "notes": {
+      "mapping": {
+        "column": "none"
+      },
+      "missingness": {
+        "blank": 4,
+        "present": 2
+      }
+    },
+    "odd": {
+      "mapping": {
+        "column": "none"
+      },
+      "missingness": {
+        "blank": 4,
+        "present": 2,
+        "rule_error": "function datediff is not supported"
+      }
+    },
+    "smoker": {
+      "invalid": {
+        "2": 1
+      },
+      "mapping": {
+        "column": "approved",
+        "values": {
+          "approved": 1,
+          "draft": 1,
+          "none": 0,
+          "total": 2
+        }
+      },
+      "missingness": {
+        "blank": 1,
+        "declared": {
+          "9": 1
+        },
+        "present": 4
+      }
+    },
+    "type": {
+      "invalid": {
+        "3": 2
+      },
+      "mapping": {
+        "column": "none",
+        "values": {
+          "approved": 0,
+          "draft": 0,
+          "none": 2,
+          "total": 2
+        }
+      },
+      "missingness": {
+        "blank": 1,
+        "present": 5
+      }
+    }
+  },
+  "rows": 6,
+  "summary": {
+    "blank": 12,
+    "blank_applicable": 1,
+    "blank_not_applicable": 1,
+    "blank_unknown": 10,
+    "declared": 2,
+    "invalid": 3,
+    "mapping": {
+      "columns": {
+        "approved": 1,
+        "draft": 1,
+        "none": 3
+      },
+      "values": {
+        "approved": 1,
+        "draft": 1,
+        "none": 2,
+        "total": 4
+      }
+    },
+    "present": 16
+  }
+}
