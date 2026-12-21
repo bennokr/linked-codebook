@@ -15,6 +15,7 @@ from .missingness import conditions, missingness
 from .read import parse
 from .readstat import from_readstat
 from .redcap import from_redcap
+from .report import report
 from .sssom import from_sssom, to_sssom
 from .table import from_tables, table_warnings, to_tables
 from .types import Profile
@@ -50,6 +51,7 @@ COMMANDS: dict[str, Callable[..., Result]] = {
     "parse-condition": lambda text: done(canonical(parse_condition(text))),
     "conditions": lambda profile: done(canonical(conditions(load(profile)))),
     "missingness": lambda profile, data: done(canonical(missingness(load(profile), json.loads(data)))),
+    "report": lambda profile, data: done(canonical(report(load(profile), json.loads(data)))),
     "from-readstat": lambda variables: done(canonical(from_readstat(json.loads(variables)))),
     "from-redcap": lambda dictionary: done(canonical(from_redcap(dictionary))),
     "from-tables": lambda tables: done(canonical(from_tables(json.loads(tables)))),

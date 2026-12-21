@@ -147,11 +147,14 @@ export function inferColumn(cells: Cell[], options: Options = {}): Inferred {
   return level ? { datatype: datatypeOf(kind, values), level } : { datatype: datatypeOf(kind, values) };
 }
 
+/** A cell as the text of a code. */
+export const codeOf = (cell: Cell): string => (typeof cell === 'string' ? cell : JSON.stringify(cell));
+
 /** The codes of a column with how often each occurs, in order of first occurrence. Missing values are left out. */
 export function observe(cells: Cell[]): Count[] {
   const counts = new Map<string, number>();
   for (const cell of cells.filter((value) => !isMissing(value))) {
-    const code = typeof cell === 'string' ? cell : JSON.stringify(cell);
+    const code = codeOf(cell);
     counts.set(code, (counts.get(code) ?? 0) + 1);
   }
   return [...counts].map(([code, count]) => ({ code, count }));

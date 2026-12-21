@@ -74,7 +74,7 @@ The Python and the TypeScript package install the same command and print the sam
 | Read a codebook from a source | `from-redcap`, `from-readstat`, `from-tables`, `from-sssom`, `infer` |
 | Write it in another form | `build` (DSV JSON-LD), `to-sssom`, `to-frictionless`, `to-tables` |
 | Combine and clean | `merge`, `normalize` |
-| Check | `validate`, `check-tables` |
+| Check | `validate`, `check-tables`, `report` (missing values, invalid codes and link coverage in one report) |
 | Skip logic and missing values | `parse-condition`, `conditions`, `missingness` |
 
 `infer` proposes datatypes and measurement levels from the values. It sets `language` only when a program passes a detector (see [Language detectors](docs/language.md)).
@@ -97,7 +97,7 @@ const document = build(profile);
 console.log(validate(document)); // []
 ```
 
-See [Python](docs/python.md) and [TypeScript](docs/typescript.md) for every function and type.
+In Python, `infer`, `missingness` and `report` also take a pandas or Polars data frame, and `from_pyreadstat` reads the metadata of a statistical file. See [Python](docs/python.md) and [TypeScript](docs/typescript.md) for every function and type.
 
 ## Development
 

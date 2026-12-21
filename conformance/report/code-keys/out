@@ -1,0 +1,95 @@
+{
+  "columns": {
+    "discrete": {
+      "mapping": {
+        "column": "none"
+      },
+      "missingness": {
+        "blank": 4,
+        "declared": {
+          "99": 1
+        },
+        "present": 1
+      }
+    },
+    "numeric": {
+      "invalid": {
+        "2": 1
+      },
+      "mapping": {
+        "column": "none",
+        "values": {
+          "approved": 0,
+          "draft": 0,
+          "none": 1,
+          "total": 1
+        }
+      },
+      "missingness": {
+        "blank": 1,
+        "declared": {
+          "._": 1,
+          ".a": 2
+        },
+        "present": 2
+      }
+    },
+    "q": {
+      "invalid": {
+        "__proto__": 1,
+        "constructor": 2
+      },
+      "mapping": {
+        "column": "none",
+        "values": {
+          "approved": 0,
+          "draft": 0,
+          "none": 1,
+          "total": 1
+        }
+      },
+      "missingness": {
+        "blank": 1,
+        "declared": {
+          "toString": 1
+        },
+        "present": 4
+      }
+    },
+    "text": {
+      "mapping": {
+        "column": "none"
+      },
+      "missingness": {
+        "blank": 4,
+        "declared": {
+          ".a": 1
+        },
+        "present": 1
+      }
+    }
+  },
+  "rows": 6,
+  "summary": {
+    "blank": 10,
+    "blank_applicable": 0,
+    "blank_not_applicable": 0,
+    "blank_unknown": 10,
+    "declared": 6,
+    "invalid": 4,
+    "mapping": {
+      "columns": {
+        "approved": 0,
+        "draft": 0,
+        "none": 4
+      },
+      "values": {
+        "approved": 0,
+        "draft": 0,
+        "none": 2,
+        "total": 2
+      }
+    },
+    "present": 8
+  }
+}

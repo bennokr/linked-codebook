@@ -12,7 +12,7 @@ import { clean } from './jsonld.ts';
 
 /** Column name to cells: the data that `missingness` reads. */
 export type Data = Record<string, unknown[]>;
-type Declared = [codes: Set<string>, column: Column];
+export type Declared = [codes: Set<string>, column: Column];
 
 const BLANK_KINDS: Record<string, string> = {
   true: 'blank_applicable',
@@ -20,20 +20,36 @@ const BLANK_KINDS: Record<string, string> = {
   null: 'blank_unknown',
 };
 
-function declaredCodes(column: Column): Set<string> {
+export function declaredCodes(column: Column): Set<string> {
   const labelled = (column.values ?? []).filter((value) => value.missing).map((value) => value.code);
   return new Set([...(column.missing_values ?? []), ...labelled]);
 }
 
+/** Use the codebook spelling for bare pyreadstat tags on non-text columns. */
+function declaredCode(cell: unknown, [codes, column]: Declared): string {
+  const code = String(cell);
+  const tagged = `.${code.toLowerCase()}`;
+  if (
+    column.datatype &&
+    column.datatype !== 'string' &&
+    /^[a-z_]$/i.test(code) &&
+    codes.has(tagged) &&
+    !codes.has(code)
+  ) {
+    return tagged;
+  }
+  return code;
+}
+
 /** True for a code that is declared to mean no value, or a number in the declared range. */
-function isDeclared(cell: unknown, [codes, column]: Declared): boolean {
+export function isDeclared(cell: unknown, [codes, column]: Declared): boolean {
   const limits = column.missing_range;
   const inRange =
     limits !== undefined && isNumeric(cell as string) && limits.low <= Number(cell) && Number(cell) <= limits.high;
-  return codes.has(String(cell)) || inRange;
+  return codes.has(declaredCode(cell, [codes, column])) || inRange;
 }
 
-function rowsOf(data: Data): Row[] {
+export function rowsOf(data: Data): Row[] {
   const count = Math.max(0, ...Object.values(data).map((cells) => cells.length));
   return Array.from({ length: count }, (_unused, index) =>
     Object.fromEntries(Object.entries(data).map(([name, cells]) => [name, cells[index] ?? null])),
@@ -41,7 +57,7 @@ function rowsOf(data: Data): Row[] {
 }
 
 /** The rows as a rule sees them: a declared missing code is no answer, so it becomes null. */
-function answersOf(profile: Profile, rows: Row[]): Row[] {
+export function answersOf(profile: Profile, rows: Row[]): Row[] {
   const columns = new Map<string, Declared>(
     profile.columns.map((column) => [column.name, [declaredCodes(column), column]]),
   );
@@ -78,12 +94,12 @@ function kindOf(cell: unknown, state: boolean | null | undefined, ruled: boolean
 }
 
 /** Adds a cell of the given kind to the counts. A blank_* cell is also blank; an unwanted answer is still present. */
-function tally(counts: Record<string, number>, codes: Record<string, number>, cell: unknown, kind: string): void {
+function tally(counts: Record<string, number>, codes: Map<string, number>, code: string, kind: string): void {
   const add = (key: string): void => {
     counts[key] = (counts[key] ?? 0) + 1;
   };
   if (kind === 'declared') {
-    codes[String(cell)] = (codes[String(cell)] ?? 0) + 1;
+    codes.set(code, (codes.get(code) ?? 0) + 1);
     return;
   }
   add(kind);
@@ -91,16 +107,22 @@ function tally(counts: Record<string, number>, codes: Record<string, number>, ce
   if (kind === 'answered_not_applicable') add('present');
 }
 
-function columnReport(column: Column, rows: Row[], answers: Row[], options: EvaluateOptions): Record<string, unknown> {
+export function columnReport(
+  column: Column,
+  rows: Row[],
+  answers: Row[],
+  options: EvaluateOptions,
+): Record<string, unknown> {
   const declared: Declared = [declaredCodes(column), column];
   const { applies, error } = applicability(column, answers, options);
   const counts: Record<string, number> = { present: 0, blank: 0 };
-  const codes: Record<string, number> = {};
+  const codes = new Map<string, number>();
   rows.forEach((row, index) => {
     const cell = row[column.name];
-    tally(counts, codes, cell, kindOf(cell, applies?.[index], applies !== undefined, declared));
+    const kind = kindOf(cell, applies?.[index], applies !== undefined, declared);
+    tally(counts, codes, kind === 'declared' ? declaredCode(cell, declared) : '', kind);
   });
-  return clean({ ...counts, declared: codes, rule_error: error });
+  return clean({ ...counts, declared: Object.fromEntries(codes), rule_error: error });
 }
 
 /**
@@ -117,7 +139,7 @@ function columnReport(column: Column, rows: Row[], answers: Row[], options: Eval
 export function missingness(profile: Profile, data: Data, options: EvaluateOptions = {}): Record<string, unknown> {
   const rows = rowsOf(data);
   const answers = (options.blank ?? 'value') === 'value' ? rows : answersOf(profile, rows);
-  const columns = profile.columns.filter((column) => column.name in data);
+  const columns = profile.columns.filter((column) => Object.hasOwn(data, column.name));
   return {
     rows: rows.length,
     columns: Object.fromEntries(columns.map((c) => [c.name, columnReport(c, rows, answers, options)])),

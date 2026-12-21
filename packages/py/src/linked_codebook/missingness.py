@@ -1,10 +1,13 @@
 """Why values are missing: declared codes, skipped questions, and answers that were left out."""
 
 from collections import Counter
+from collections.abc import Mapping, Sequence
+from string import ascii_letters
 from typing import Any
 
 from .condition import blank, evaluate, parse_condition
-from .infer import is_numeric
+from .frames import Frame, table_of
+from .infer import code_of, is_numeric
 from .jsonld import clean
 from .types import Column, Profile
 
@@ -16,14 +19,29 @@ def declared_codes(column: Column) -> set[str]:
     return {*column.get("missing_values", []), *(value["code"] for value in values if value.get("missing"))}
 
 
+def declared_code(cell: Any, codes: set[str], column: Column) -> str:  # noqa: ANN401
+    """Use the codebook spelling for numeric codes and bare pyreadstat tags."""
+    code = code_of(cell) if isinstance(cell, (float, bool)) else str(cell)
+    tagged = f".{code.lower()}"
+    if (
+        column.get("datatype") not in (None, "string")
+        and len(code) == 1
+        and code in ascii_letters + "_"
+        and tagged in codes
+        and code not in codes
+    ):
+        return tagged
+    return code
+
+
 def is_declared(cell: Any, codes: set[str], column: Column) -> bool:  # noqa: ANN401
     """True for a code that is declared to mean no value, or a number in the declared range."""
     limits = column.get("missing_range")
     in_range = bool(limits) and is_numeric(cell) and limits["low"] <= float(cell) <= limits["high"]  # type: ignore[index]
-    return str(cell) in codes or in_range
+    return declared_code(cell, codes, column) in codes or in_range
 
 
-def rows_of(data: Data) -> list[dict[str, Any]]:
+def rows_of(data: Mapping[str, Sequence[Any]]) -> list[dict[str, Any]]:
     count = max((len(cells) for cells in data.values()), default=0)
     return [{name: cells[i] if i < len(cells) else None for name, cells in data.items()} for i in range(count)]
 
@@ -74,7 +92,7 @@ def column_report(
         state = None if applies is None else applies[index]
         kind = kind_of(row[name], state, applies is not None, (codes, column))
         if kind == "declared":
-            declared[str(row[name])] += 1
+            declared[declared_code(row[name], codes, column)] += 1
             continue
         counts[kind] += 1
         if kind.startswith("blank_"):
@@ -85,21 +103,22 @@ def column_report(
     return clean({**counts, **totals, "declared": dict(declared), "rule_error": error})
 
 
-def missingness(profile: Profile, data: Data, *, blank: str = "value") -> dict[str, Any]:
+def missingness(profile: Profile, data: Data | Frame, *, blank: str = "value") -> dict[str, Any]:
     """Counts, for each column of the profile that the data has, how its values divide.
 
-    `data` is `{name: [cells]}`. `present` is a value; `declared` counts the codes that mean no value; `blank` is an
-    empty cell, divided by the rule `applies_when` into `blank_not_applicable` (skipped by design), `blank_applicable`
-    (missing although the question applied) and `blank_unknown` (the rule cannot be decided). `answered_not_applicable`
-    counts values in rows where the rule says the question does not apply.
+    `data` is `{name: [cells]}` or a data frame, see `Frame`. `present` is a value; `declared` counts the codes that
+    mean no value; `blank` is an empty cell, divided by the rule `applies_when` into `blank_not_applicable` (skipped by
+    design), `blank_applicable` (missing although the question applied) and `blank_unknown` (the rule cannot be
+    decided). `answered_not_applicable` counts values in rows where the rule says the question does not apply.
 
     The argument `blank` is how rules treat a blank, as in `evaluate_condition`. With "value" (the default, as in
     REDCap) a declared missing code is an ordinary value in a rule; with "unknown" it is a blank and makes the rule
     unknown.
     """
-    rows = rows_of(data)
+    table = table_of(data)[0]
+    rows = rows_of(table)
     answers = rows if blank == "value" else answers_of(profile, rows)
-    columns = {c["name"]: column_report(c, rows, answers, blank) for c in profile["columns"] if c["name"] in data}
+    columns = {c["name"]: column_report(c, rows, answers, blank) for c in profile["columns"] if c["name"] in table}
     return {"rows": len(rows), "columns": columns}
 
 

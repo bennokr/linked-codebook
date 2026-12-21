@@ -27,6 +27,7 @@ import {
   observe,
   parse,
   parseCondition,
+  report,
   run,
   tableSpec,
   tableWarnings,
@@ -60,6 +61,7 @@ import {
 | `observe(cells)` | The codes of a column with how often each occurs, in order of first occurrence. Missing values are left out. |
 | `parse(document, options?)` | Reads DSV JSON-LD, nested or as a flat graph, into a profile. A variable IRI that is the one this library would write is left out, unless `options.explicit` is set. |
 | `parseCondition(text)` | Parses a condition of skip logic (REDCap branching logic or a SQL `WHERE` subset) into a tree. Throws an error for text that is not one, or that uses what the language does not have. |
+| `report(profile, data, options?)` | One report on the table: why values are missing, which codes are not allowed and how many links are approved. `data` is `{ name: cells }`. For each column of the profile that the data has, `missingness` holds the counts that the function `missingness` gives, `mapping` says whether the column and its values have an approved link, a link that awaits a reviewer (`draft`) or none, and a closed column also has `invalid`, the values that are not among its codes. `summary` adds the columns up. `options` is as in `missingness`. |
 | `run(args, texts)` | The command line as a function: runs a command on the texts of the files it names. It returns `{ stdout, code }` and does no input or output itself. See [Command line](cli.md). |
 | `tableSpec` | The sheets, headers and kinds of cells of the table format, as in `spec/table.yaml`. An application can use it to check the cells of a workbook before it hands them over. |
 | `tableWarnings(tables)` | What a reader of tables does not use or may have received changed. These are the sheets and headers `fromTables` does not know (among them the headers of the earlier workbook), dates, and numbers or booleans where a header takes text. |

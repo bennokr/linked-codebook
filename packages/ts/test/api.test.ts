@@ -8,6 +8,7 @@ import {
   inferColumn,
   merge,
   parse,
+  report,
   tableWarnings,
   toTables,
   unmatchedSssom,
@@ -140,4 +141,27 @@ test('a date cell is reported and read as a day', () => {
   };
   assert.deepEqual(tableWarnings(tables), ['Columns row 2, label: 2024-01-02 is a date; write it as text']);
   assert.equal(fromTables(tables).columns[0]?.label, '2024-01-02');
+});
+
+test('a column without a rule has blanks that the report cannot decide', () => {
+  const found = report({ columns: [{ name: 'a' }] }, { a: ['x', '', null] }) as {
+    summary: { blank_unknown: number };
+    columns: Record<string, { missingness: unknown }>;
+  };
+  assert.equal(found.summary.blank_unknown, 2);
+  assert.deepEqual(found.columns.a?.missingness, { present: 1, blank: 2 });
+});
+
+test('a closed column ignores blanks and declared codes, and an open one is not checked', () => {
+  const profile: Profile = {
+    columns: [
+      { name: 'a', values: [{ code: '1' }] },
+      { name: 'b', closed: true, missing_values: ['9'] },
+    ],
+  };
+  const found = report(profile, { a: ['2'], b: ['1', '9', '', ' '] }) as {
+    columns: Record<string, { invalid?: unknown }>;
+  };
+  assert.equal(found.columns.a && 'invalid' in found.columns.a, false);
+  assert.deepEqual(found.columns.b?.invalid, { '1': 1 });
 });

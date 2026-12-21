@@ -1,0 +1,9 @@
+{
+  "columns": [
+    {"name": "constructor"},
+    {"name": "q", "closed": true, "missing_values": ["toString"], "values": [{"code": "ok"}]},
+    {"name": "numeric", "datatype": "integer", "closed": true, "missing_values": [".a", "._"], "values": [{"code": "1"}]},
+    {"name": "discrete", "missing_values": ["99"]},
+    {"name": "text", "datatype": "string", "missing_values": [".a"]}
+  ]
+}

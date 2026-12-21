@@ -8,6 +8,7 @@ import { merge } from './merge.ts';
 import { conditions, missingness } from './missingness.ts';
 import { parse } from './read.ts';
 import { fromRedcap } from './redcap.ts';
+import { report } from './report.ts';
 import { toFrictionless } from './frictionless.ts';
 import { fromReadstat } from './readstat.ts';
 import { fromSssom, toSssom } from './sssom.ts';
@@ -36,6 +37,7 @@ const commands: Record<string, (...texts: string[]) => Result> = {
   'parse-condition': (text) => done(canonical(parseCondition(text))),
   conditions: (profile) => done(canonical(conditions(load(profile)))),
   missingness: (profile, data) => done(canonical(missingness(load(profile), JSON.parse(data)))),
+  report: (profile, data) => done(canonical(report(load(profile), JSON.parse(data)))),
   'from-readstat': (variables) => done(canonical(fromReadstat(JSON.parse(variables)))),
   'from-redcap': (dictionary) => done(canonical(fromRedcap(dictionary))),
   'from-tables': (tables) => done(canonical(fromTables(JSON.parse(tables)))),

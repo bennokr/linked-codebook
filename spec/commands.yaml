@@ -44,6 +44,9 @@ conditions:
 missingness:
   files: [profile, data]
   summary: Print how the values of each column divide into values, declared missing codes and blanks, and the blanks into skipped by design, missing and unknown, for a JSON object of value lists.
+report:
+  files: [profile, data]
+  summary: Print one report for a JSON object of value lists, with the missingness of each column, the values of a closed column that are not among its codes, and how many columns and values have an approved link.
 from-readstat:
   files: [variables]
   summary: Print a profile read from the variables of a statistical file (SPSS, Stata, SAS), as JSON from a ReadStat-based reader.
