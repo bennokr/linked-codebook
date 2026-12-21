@@ -110,8 +110,9 @@ def from_pyreadstat(meta: Any) -> Profile:  # noqa: ANN401
     """Reads the metadata that `pyreadstat` returns for an SPSS, Stata or SAS file into a profile.
 
     `meta` is the second value of `read_sav`, `read_dta`, `read_sas7bdat` or `read_xport`.
-    Read with `user_missing=True` to retain declared missing values. Use a full read to discover Stata or SAS tags.
-    SPSS missing ranges are also available with `metadataonly=True`.
+    For `read_sav`, `read_dta` and `read_sas7bdat`, use `user_missing=True` to retain declared missing values.
+    Use a full read to discover Stata or SAS7BDAT tags. SPSS ranges are available with `metadataonly=True`.
+    `read_xport` supplies metadata without a `user_missing` option.
     `pyreadstat` is not imported. See `from_readstat` for the rules.
     """
     return from_readstat([pyreadstat_variable(meta, name) for name in meta.column_names])
